@@ -1,0 +1,36 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Next.js / Node.js
+node_modules/
+.next/
+out/
+.vercel/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Downloaded documents
+backend/data/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
