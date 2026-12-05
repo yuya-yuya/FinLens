@@ -34,3 +34,6 @@ backend/data/
 # IDE
 .vscode/
 .idea/
+
+# Lambda deployment package
+backend/lambda.zip
