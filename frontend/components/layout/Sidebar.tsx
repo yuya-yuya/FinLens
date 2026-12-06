@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartNoAxesCombined } from "lucide-react";
+import appPackage from "@/package.json";
 import { navigation } from "@/lib/navigation";
 
 export default function Sidebar() {
@@ -31,7 +32,7 @@ export default function Sidebar() {
       </nav>
 
       <div className="border-t border-slate-800 p-5 text-xs text-slate-500">
-        FinLens v0.2.0
+        FinLens v{appPackage.version}
       </div>
     </aside>
   );
