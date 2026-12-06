@@ -1,0 +1,31 @@
+import {
+  LayoutDashboard,
+  FileText,
+  ChartCandlestick,
+  Coins,
+  TrendingDown,
+  Activity,
+  Trophy,
+  Star,
+  Settings,
+  Layers,
+  Newspaper,
+  Globe,
+  Building2,
+} from "lucide-react";
+
+export const navigation = [
+  { label: "ホーム", href: "/", icon: LayoutDashboard },
+  { label: "AI決算分析", href: "/analysis", icon: FileText },
+  { label: "銘柄分析", href: "/stocks", icon: ChartCandlestick },
+  { label: "割安高配当", href: "/screener/dividend", icon: Coins },
+  { label: "押し目銘柄", href: "/screener/pullback", icon: TrendingDown },
+  { label: "スイング", href: "/screener/swing", icon: Activity },
+  { label: "ランキング", href: "/ranking", icon: Trophy },
+  { label: "信用需給ランキング", href: "/ranking/credit", icon: Layers },
+  { label: "ウォッチリスト", href: "/watchlist", icon: Star },
+  { label: "市場環境分析", href: "/market", icon: Globe },
+  { label: "ニュース分析", href: "/news", icon: Newspaper },
+  { label: "業種別分析", href: "/sectors", icon: Building2 },
+  { label: "評価設定", href: "/settings", icon: Settings },
+];

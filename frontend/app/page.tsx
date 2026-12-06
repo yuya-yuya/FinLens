@@ -1,78 +1,36 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { navigation } from "@/lib/navigation";
+import { NewsList } from "@/components/news/NewsList";
+import { groupNews, mockNewsSource } from "@/lib/marketNews";
+import { collectObservations } from "@/lib/parameterEvaluation";
+import { CreditSummary } from "@/components/stocks/CreditSummary";
+import { listResearch } from "@/lib/stockData";
+import { formatMetric, panelClass, ResearchLayout } from "@/components/stocks/ResearchLayout";
 
-"use client";
-
-import { useState } from "react";
-import { Sparkles, FileText } from "lucide-react";
-
-import Header from "@/components/Header";
-import CompanySearch from "@/components/CompanySearch";
-import FinancialSummary from "@/components/FinancialSummary";
-import FinancialChart from "@/components/FinancialChart";
-
-import { mockCompanies } from "@/lib/mockData";
-
-export default function Home() {
-  const [selectedCompany, setSelectedCompany] = useState(
-    mockCompanies[0]
-  );
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <Header />
-
-      <main className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
-        {/* サービス紹介 */}
-        <section className="mb-8 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 to-blue-950 p-8">
-          <div className="mb-3 flex items-center gap-2 text-sm text-blue-400">
-            <Sparkles size={18} />
-            AI × Financial Intelligence
-          </div>
-
-          <h2 className="text-3xl font-bold leading-tight md:text-4xl">
-            決算書を、もっと身近に。
-          </h2>
-
-          <p className="mt-4 text-sm leading-relaxed text-slate-400 md:text-base">
-            企業の財務情報を可視化し、
-            生成AIによる決算分析をサポートします。
-          </p>
-
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-slate-800 px-4 py-2 text-xs text-slate-300">
-            <FileText size={14} />
-            EDINET × Amazon Bedrock
-          </div>
-        </section>
-
-        {/* 開発中のお知らせ */}
-        <div className="mb-6 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
-          開発中のデモ画面です。表示される財務情報は架空のデータです。
-        </div>
-
-        {/* ダッシュボード */}
-        <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <aside>
-            <CompanySearch
-              companies={mockCompanies}
-              selectedCompany={selectedCompany}
-              onSelect={setSelectedCompany}
-            />
-          </aside>
-
-          <div className="min-w-0 space-y-6">
-            <FinancialSummary company={selectedCompany} />
-
-            <FinancialChart company={selectedCompany} />
-          </div>
-        </div>
-
-        {/* フッター */}
-        <footer className="mt-12 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-          <p>FinLens | AI Financial Intelligence</p>
-          <p className="mt-2">
-            本サービスは情報提供を目的とし、投資を推奨するものではありません。
-          </p>
-        </footer>
-      </main>
-    </div>
-  );
+export default async function Dashboard() {
+  const [research, articles] = await Promise.all([listResearch(), mockNewsSource.listArticles()]);
+  const groups = groupNews(articles).filter(({ primary }) => (primary.assessment.importance ?? 0) >= 4);
+  return <ResearchLayout title="株式分析ダッシュボード">
+    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="分析メニュー">
+      {navigation.slice(1).map(({ label, href, icon: Icon }) => <Link key={href} href={href} className={`${panelClass} flex items-center gap-3 hover:border-sky-500/60`}>
+        <Icon className="shrink-0 text-sky-400" size={20} />
+        <span className="flex-1 font-semibold">{label}</span><ArrowUpRight className="text-slate-400" size={16} />
+      </Link>)}
+    </section>
+    <section className={panelClass}><h2 className="text-lg font-semibold">重要ニュース（モック）</h2><NewsList groups={groups.slice(0, 3)} compact /></section>
+    <section className={panelClass}>
+      <h2 className="mb-3 text-lg font-semibold">銘柄スナップショット</h2>
+      {research.length ? <ul className="divide-y divide-slate-800">
+        {research.map((row) => { const stock = row.stock; return <li key={stock.code} className="flex flex-wrap items-center gap-x-4">
+          <Link href={`/stocks/${stock.code}`} className="grid min-w-0 flex-1 items-center gap-1 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-4">
+            <span className="text-sky-300">{stock.code} {stock.name}</span>
+            <span className="tabular-nums">{formatMetric(stock.price, ` ${stock.currency}`)}</span>
+            <span className={stock.changePercent >= 0 ? "text-emerald-300" : "text-rose-300"}>{stock.changePercent > 0 ? "+" : ""}{formatMetric(stock.changePercent, "%")}</span>
+          </Link>
+          <CreditSummary snapshot={collectObservations(row)} />
+        </li>; })}
+      </ul> : <p>表示できる銘柄がありません。</p>}
+    </section>
+  </ResearchLayout>;
 }
