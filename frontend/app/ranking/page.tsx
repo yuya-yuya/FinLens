@@ -1,8 +1,16 @@
-import Ranking from "@/components/stocks/Ranking";
-import { ResearchLayout } from "@/components/stocks/ResearchLayout";
-import { listResearch } from "@/lib/stockData";
-import { collectObservations } from "@/lib/parameterEvaluation";
+import { Suspense } from "react";
+import RankingExplorer from "@/components/ranking/RankingExplorer";
+import { panelClass, ResearchLayout } from "@/components/stocks/ResearchLayout";
+import { loadRankingData } from "@/lib/rankingData";
 
-export default async function RankingPage() {
-  return <ResearchLayout title="ランキング"><Ranking snapshots={(await listResearch()).map(collectObservations)} /></ResearchLayout>;
+export default function RankingPage() {
+  return <ResearchLayout title="ランキング">
+    <Suspense fallback={<p role="status" className={panelClass}>ランキングを読み込み中…</p>}>
+      <RankingContent />
+    </Suspense>
+  </ResearchLayout>;
+}
+
+async function RankingContent() {
+  return <RankingExplorer dataset={await loadRankingData()} />;
 }

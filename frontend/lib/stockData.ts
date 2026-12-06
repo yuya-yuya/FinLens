@@ -1,5 +1,5 @@
 import { mockCreditData } from "./creditSupply.ts";
-import { generateMockOHLCV, getStock, mockStocks } from "./mockStockData.ts";
+import { generateMockOHLCV, getStock, mockResearchSessions, mockStocks } from "./mockStockData.ts";
 import type { Fundamentals, StockDataSource } from "../types/stockResearch";
 
 // Explicit synthetic fixtures. Omitted fields simulate an incomplete feed.
@@ -19,8 +19,8 @@ export const stockData: StockDataSource = {
     const stock = getStock(code);
     if (!stock) return undefined;
     const profile = profiles[stock.code];
-    const history = generateMockOHLCV(stock, 4600);
-    const benchmark = generateMockOHLCV({ ...stock, code: stock.market, price: 100, previousClose: 99, volume: 1 }, 4600).slice(-21);
+    const history = generateMockOHLCV(stock, mockResearchSessions);
+    const benchmark = generateMockOHLCV({ ...stock, code: stock.market, price: 100, previousClose: 99, volume: 1 }, mockResearchSessions).slice(-21);
     let fundamentals: Fundamentals | null = null;
     if (profile) {
       const { base, dividend, growth, ...metrics } = profile;

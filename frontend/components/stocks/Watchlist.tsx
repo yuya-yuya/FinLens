@@ -38,7 +38,7 @@ function parse(raw: string | null): string[] {
   }
 }
 
-function useWatchlist() {
+export function useWatchlist() {
   const codes = parse(useSyncExternalStore(subscribe, snapshot, () => null));
   const [error, setError] = useState(false);
   function update(code: string, added: boolean) {
@@ -55,12 +55,12 @@ function useWatchlist() {
   return { codes, update, error };
 }
 
-export function WatchButton({ code }: { code: string }) {
+export function WatchButton({ code, compact = false }: { code: string; compact?: boolean }) {
   const { codes, update, error } = useWatchlist();
   const added = codes.includes(code);
   return <div>
-    <button type="button" className={buttonClass} aria-pressed={added} onClick={() => update(code, !added)}>
-      {added ? "★ ウォッチリストから削除" : "☆ ウォッチリストに追加"}
+    <button type="button" className={buttonClass} aria-label={compact ? `${code}をウォッチリスト${added ? "から削除" : "に追加"}` : undefined} aria-pressed={added} onClick={() => update(code, !added)}>
+      {compact ? (added ? "★ 登録済み" : "☆ 追加") : (added ? "★ ウォッチリストから削除" : "☆ ウォッチリストに追加")}
     </button>
     {error && <p role="alert" className="mt-2 text-sm text-rose-300">ブラウザーに保存できませんでした。</p>}
   </div>;
