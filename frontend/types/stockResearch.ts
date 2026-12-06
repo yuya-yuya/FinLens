@@ -12,6 +12,7 @@ export type FiscalYear = {
   financingCash: number;
   capex: number | null;
   dividend: number;
+  specialDividend?: number | null;
   per: number;
   pbr: number;
 };
