@@ -114,7 +114,10 @@ export default function FinancialChart({ company }: Props) {
               tickFormatter={(value) => `${value}年`}
             />
 
-            <YAxis stroke="#94a3b8" domain={[0, "auto"]} />
+            <YAxis
+              stroke="#94a3b8"
+              domain={[0, "auto"]}
+            />
 
             <Tooltip
               contentStyle={tooltipStyle}

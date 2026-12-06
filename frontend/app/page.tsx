@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import CompanySearch from "@/components/CompanySearch";
 import FinancialSummary from "@/components/FinancialSummary";
 import FinancialChart from "@/components/FinancialChart";
+import AIChat from "@/components/AIChat";
 
 import { mockCompanies } from "@/lib/mockData";
 
@@ -59,15 +60,24 @@ export default function Home() {
           </aside>
 
           <div className="min-w-0 space-y-6">
+            {/* 財務サマリー */}
             <FinancialSummary company={selectedCompany} />
 
+            {/* 財務グラフ */}
             <FinancialChart company={selectedCompany} />
+
+            {/* AIチャット */}
+            <AIChat
+              key={selectedCompany.code}
+              company={selectedCompany}
+            />
           </div>
         </div>
 
         {/* フッター */}
         <footer className="mt-12 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
           <p>FinLens | AI Financial Intelligence</p>
+
           <p className="mt-2">
             本サービスは情報提供を目的とし、投資を推奨するものではありません。
           </p>
