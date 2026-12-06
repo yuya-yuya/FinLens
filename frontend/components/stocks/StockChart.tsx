@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CandlestickSeries, ColorType, createChart, HistogramSeries, LineSeries, LineStyle } from "lightweight-charts";
+import { CandlestickSeries, ColorType, createChart, HistogramSeries, LineSeries, LineStyle, type AutoscaleInfoProvider } from "lightweight-charts";
 import { aggregateOHLCV, bollingerBands, calculateSMA, technicalSnapshot } from "@/lib/technicalAnalysis";
 import type { OHLCV, TimeFrame } from "@/types/stock";
 import { buttonClass, panelClass } from "./ResearchLayout";
@@ -11,7 +11,13 @@ import TechnicalIndicators from "./TechnicalIndicators";
 const frames: [TimeFrame, string][] = [["daily", "日足"], ["weekly", "週足"], ["monthly", "月足"]];
 const averages = [[5, "#38bdf8"], [25, "#fbbf24"], [75, "#c084fc"], [200, "#fb7185"]] as const;
 
-export default function StockChart({ history }: { history: OHLCV[] }) {
+export type PositionPriceLine = { price: number; title: string; color: string };
+const noPositionLines: PositionPriceLine[] = [];
+
+export default function StockChart({ history, positionLines = noPositionLines }: {
+  history: OHLCV[];
+  positionLines?: PositionPriceLine[];
+}) {
   const [frame, setFrame] = useState<TimeFrame>("daily");
   const host = useRef<HTMLDivElement>(null);
   const data = useMemo(() => aggregateOHLCV(history, frame), [history, frame]);
@@ -24,7 +30,17 @@ export default function StockChart({ history }: { history: OHLCV[] }) {
       layout: { background: { type: ColorType.Solid, color: "#020617" }, textColor: "#cbd5e1", attributionLogo: true },
       grid: { vertLines: { color: "#1e293b" }, horzLines: { color: "#1e293b" } },
     });
+    const autoscaleInfoProvider: AutoscaleInfoProvider | undefined = positionLines.length ? (original) => {
+      const range = original();
+      if (range?.priceRange) {
+        const prices = positionLines.map(({ price }) => price);
+        range.priceRange.minValue = Math.min(range.priceRange.minValue, ...prices);
+        range.priceRange.maxValue = Math.max(range.priceRange.maxValue, ...prices);
+      }
+      return range;
+    } : undefined;
     const candles = chart.addSeries(CandlestickSeries, {
+      autoscaleInfoProvider,
       upColor: "#34d399", downColor: "#fb7185", borderVisible: false, wickUpColor: "#34d399", wickDownColor: "#fb7185",
     });
     candles.setData(data);
@@ -43,9 +59,12 @@ export default function StockChart({ history }: { history: OHLCV[] }) {
     for (const [price, title, color] of [[indicators.support, "支持", "#34d399"], [indicators.resistance, "抵抗", "#fb7185"]] as const) {
       if (price != null) candles.createPriceLine({ price, title, color, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true });
     }
+    for (const line of positionLines) {
+      candles.createPriceLine({ ...line, lineWidth: 2, lineStyle: LineStyle.Dashed, axisLabelVisible: true });
+    }
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - 80), to: data.length + 2 });
     return () => chart.remove();
-  }, [data, indicators]);
+  }, [data, indicators, positionLines]);
 
   return (
     <section className={panelClass}>
@@ -61,6 +80,9 @@ export default function StockChart({ history }: { history: OHLCV[] }) {
           <ParameterInfo metric={`sma${period}`} point={{ value: calculateSMA(data.slice(-period), period).at(-1)?.value ?? null,
             date: history.at(-1)?.time ?? null, source: "FinLens モック株価・選択期間から算出" }} />
         </div>)}
+        {positionLines.map(({ title, price, color }) => <span key={title} style={{ color }}>
+          {title} {price.toLocaleString("ja-JP", { maximumFractionDigits: 2 })}
+        </span>)}
         <span>点線はボリンジャーバンド（20期間・±2σ）</span>
       </div>
       <TechnicalIndicators indicators={indicators} date={history.at(-1)?.time ?? null} />

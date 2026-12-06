@@ -1,5 +1,7 @@
 import type { Stock, OHLCV } from "@/types/stock";
 
+export const mockResearchSessions = 4600;
+
 export const mockStocks: Stock[] = [
   {
     code: "7203",
